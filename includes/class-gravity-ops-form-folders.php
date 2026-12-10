@@ -619,6 +619,12 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
      * @return void
      */
     public function uninstall() {
+		// GravityOps data shared by every suite plugin (catalog, update recorder, cron health)
+		// goes with the last one. The guard covers an older bundled core.
+		if ( method_exists( SuiteCore::class, 'uninstall' ) ) {
+			SuiteCore::uninstall( FOLDERS_4_GRAVITY_BASENAME );
+		}
+
 		parent::uninstall();
 
         $forms = GFAPI::get_forms();
