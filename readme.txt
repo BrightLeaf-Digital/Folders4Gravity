@@ -3,7 +3,7 @@ Contributors: eitanatbrightleaf
 Tags: gravityforms, gravity-forms, folders, admin tools, gravityview
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 Requires PHP: 8.0
 License: GPLv2
 License URI: https://brightleafdigital.io/folders-4-gravity/
@@ -175,6 +175,12 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 
 == Changelog ==
 
+= 1.1.5 | Dec 13, 2026 =
+- Fixed a fatal error that could stop the plugin from loading on PHP 8.0 and 8.1 because a bundled library required PHP 8.2. Every release is now checked against the plugin's minimum PHP version.
+- The Roadmap page now points to the public GravityOps roadmap board.
+- Tested with WordPress 7.2.
+- Updated the GravityOps shared library to 2.3.0: if a plugin update leaves GravityOps plugins inactive, the dashboard offers to turn them back on, for the whole network or for the sites they were active on; the data GravityOps plugins share is removed when the last of them is uninstalled; dashboard actions keep working while GravityOps plugins with different library versions are installed side by side; the site is blocked while a plugin update runs; free versions download the GravityOps product catalog only after an administrator agrees; and feedback prompts appear only on GravityOps pages.
+
 = 1.1.4 | Nov 15, 2026 =
 - Rewrote the plugin description, FAQ and installation steps for WordPress.org and added screenshots. The docs now say correctly that forms and views are added to a folder from a list, and drag and drop sets their order.
 - Uninstalling the plugin now also removes the review request's saved settings.
@@ -193,16 +199,6 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 - GravityOps now asks for one short suite-wide survey instead of one survey per plugin, using a compact invitation and a dedicated dashboard form.
 - Closing a survey or review prompt now saves "not interested" immediately without reloading the page.
 - Fixed release packaging so distributed builds include the correct plugin files and dependencies.
-
-= 1.1.0 | Aug 2, 2026 =
-- Added a Docs tab so the full plugin documentation is available right inside your WordPress dashboard.
-- Added a Folders entry to the Gravity Forms settings menu that opens the Folders4Gravity page.
-- Added a form preview link that always works, using Gravity Wiz Live Preview or GF Dev Tools when either is available and falling back to the built-in Gravity Forms preview.
-- Fixed the copy shortcode button copying extra whitespace instead of just the shortcode.
-- Refreshed the Help tab with documentation, community, and support links.
-- Improved the GravityOps dashboard with per-plugin icons, correct changelog links, update checks that no longer hold up the page, and a fix for opening a plugin right after activating it.
-- Individual plugin pages are no longer listed in the WordPress admin sidebar; open them from the GravityOps dashboard instead.
-- Updated the core GravityOps library for more reliable support access, interface fixes that are no longer served from a stale cache, and other small fixes.
 
 == Upgrade Notice ==
 Adds confirmation before trashing forms or views and allows re-organizing folders. Update now for improved safety and smoother folder management.
