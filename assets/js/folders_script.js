@@ -18,14 +18,13 @@ jQuery(($) => {
 			});
 	};
 
-	$('.dropdown').hover(
-		function () {
+	$('.dropdown')
+		.on('mouseenter', function () {
 			$(this).find('.dropdown-menu').stop(true, true).fadeIn(200);
-		},
-		function () {
+		})
+		.on('mouseleave', function () {
 			$(this).find('.dropdown-menu').stop(true, true).fadeOut(200);
-		}
-	);
+		});
 
 	$('#rename-folder-form').on('submit', function (e) {
 		e.preventDefault();
