@@ -10,6 +10,7 @@
  * Requires PHP: 8.0
  */
 
+use GravityOps\Core\SuiteCore\BootGuard;
 use GravityOps\Core\SuiteCore\SuiteCore;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,6 +19,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'FOLDERS_4_GRAVITY_VERSION', '1.1.5' );
 define( 'FOLDERS_4_GRAVITY_BASENAME', plugin_basename( __FILE__ ) );
+
+if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
+	// Nothing below loads without the autoloader, the GravityOps core included, so stop here and say why.
+	error_log( 'Folders4Gravity - Folders for Gravity Forms and GravityView did not start: vendor/autoload.php is missing. Reinstall the plugin.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- A plugin that cannot load must not fail silently.
+	add_action(
+		is_network_admin() ? 'network_admin_notices' : 'admin_notices',
+		static function () {
+			if ( current_user_can( 'activate_plugins' ) ) {
+				echo '<div class="notice notice-error"><p><strong>Folders4Gravity - Folders for Gravity Forms and GravityView</strong> could not start: its vendor/autoload.php file is missing. Reinstall the plugin.</p></div>';
+			}
+		}
+	);
+	return;
+}
 
 require_once __DIR__ . '/vendor/autoload.php';
 
@@ -59,17 +74,25 @@ if ( function_exists( 'register_form_folders_submenu' ) ) {
 add_action(
 	'gform_loaded',
 	function () {
-		if ( ! method_exists( 'GFForms', 'include_addon_framework' ) ) {
-			return;
-		}
-		require_once 'includes/class-gravity-ops-form-folders.php';
+		// Run through BootGuard, a failure here costs this plugin only, never the whole site.
+		$bootstrap = static function () {
+			if ( ! method_exists( 'GFForms', 'include_addon_framework' ) ) {
+				return;
+			}
+			require_once 'includes/class-gravity-ops-form-folders.php';
 
-		GFAddOn::register( 'Gravity_Ops_Form_Folders' );
+			GFAddOn::register( 'Gravity_Ops_Form_Folders' );
 
-		// Load Views Folders class if GravityView is active
-		if ( class_exists( 'GVCommon' ) ) {
-			require_once 'includes/class-gravity-ops-views-folders.php';
-			GFAddOn::register( 'Gravity_Ops_Views_Folders' );
+			// Load Views Folders class if GravityView is active
+			if ( class_exists( 'GVCommon' ) ) {
+				require_once 'includes/class-gravity-ops-views-folders.php';
+				GFAddOn::register( 'Gravity_Ops_Views_Folders' );
+			}
+		};
+		if ( class_exists( BootGuard::class ) ) {
+			BootGuard::run( 'Folders4Gravity - Folders for Gravity Forms and GravityView', $bootstrap );
+		} else {
+			$bootstrap();
 		}
 	}
 );

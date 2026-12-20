@@ -14,7 +14,6 @@ jobs:
     with:
       product_id: 'f4g'
       version: ${{ github.event.inputs.version }}
-      zip_files: 'assets docs includes vendor *.php readme.txt composer.json'
     secrets:
       BLD_API_KEY: ${{ secrets.BLD_API_KEY }}
       WP_SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
