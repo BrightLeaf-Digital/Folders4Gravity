@@ -388,7 +388,7 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 
         ?>
         <div class="forms">
-            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $this->_slug ) ); ?>" target="_blank">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $this->_slug ) ); ?>">
                 <h1 class="folder-type-title">Form Folders</h1>
             </a>
 		    <br>
@@ -399,7 +399,7 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 				$folder_link = admin_url( 'admin.php?page=' . $this->_slug . '&folder_id=' . $folder->term_id . '&view_folder_nonce=' . $view_folder_nonce );
 				?>
                 <li class="folder-item">
-                    <a href="<?php echo esc_url( $folder_link ); ?>" target="_blank">
+                    <a href="<?php echo esc_url( $folder_link ); ?>">
                         <span class="dashicons dashicons-category folder-icon"></span>
                         <span class="folder-name"><?php echo esc_html( $folder->name ); ?> (<?php echo esc_html( $form_count ); ?>)</span>
                     </a>

@@ -159,7 +159,7 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
         $view_folder_nonce = wp_create_nonce( 'view_folder' );
         ?>
         <div class="views">
-		        <a target="_blank" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $this->_slug ) ); ?>">
+		        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $this->_slug ) ); ?>">
 		            <h1 class="folder-type-title">View Folders</h1>
                 </a>
                 <br>
@@ -170,7 +170,7 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
                         $folder_link = admin_url( 'admin.php?page=' . $this->_slug . '&folder_id=' . $view->term_id . '&view_folder_nonce=' . $view_folder_nonce );
                         ?>
                         <li class="folder-item">
-                            <a href="<?php echo esc_url( $folder_link ); ?>" target="_blank">
+                            <a href="<?php echo esc_url( $folder_link ); ?>">
                                 <span class="dashicons dashicons-category folder-icon"></span>
                                 <span class="folder-name"><?php echo esc_html( $view->name ); ?> (<?php echo esc_html( $views_count ); ?>)</span>
                             </a>
