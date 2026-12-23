@@ -984,8 +984,8 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 			'post_author'    => get_current_user_id(),
 		];
 
-		// Insert the new view
-		$new_view_id = wp_insert_post( $new_view );
+		// Insert the new view. WordPress unslashes what it is given here and for the meta below.
+		$new_view_id = wp_insert_post( wp_slash( $new_view ) );
 
 		if ( is_wp_error( $new_view_id ) ) {
 			return $new_view_id;
@@ -1000,7 +1000,7 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 
 				foreach ( $meta_values as $meta_value ) {
 					$meta_value = maybe_unserialize( $meta_value );
-					add_post_meta( $new_view_id, $meta_key, $meta_value );
+					add_post_meta( $new_view_id, $meta_key, wp_slash( $meta_value ) );
 				}
 			}
 		}
