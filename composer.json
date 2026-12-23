@@ -18,7 +18,11 @@
     "gravityops/core": "2.3.0"
   },
   "require-dev": {
-    "gravityops/core": "dev-main as 2.3.0"
+    "doctrine/instantiator": "^1.5 || ~2.0.0",
+    "gravityops/core": "dev-main as 2.3.0",
+    "phpunit/phpunit": "^9.6",
+    "wp-phpunit/wp-phpunit": "^7.2",
+    "yoast/phpunit-polyfills": "^3.0"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
@@ -60,5 +64,14 @@
       "gravityops/core": "source",
       "*": "dist"
     }
+  },
+  "scripts": {
+    "test": [
+      "@test:php",
+      "@test:js"
+    ],
+    "test:php": "phpunit",
+    "test:js": "node --test \"tests/js/*Test.js\"",
+    "test:integration": "tests/integration/run.sh"
   }
 }

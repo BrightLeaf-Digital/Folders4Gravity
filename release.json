@@ -1,4 +1,4 @@
 {
   "ship": ["assets", "docs", "includes", "vendor", "*.php", "readme.txt", "composer.json"],
-  "dev": [".github", ".gitignore", ".wordpress-org", "release.json"]
+  "dev": [".github", ".gitignore", ".wordpress-org", "phpunit-integration.xml", "phpunit.xml", "release.json", "tests"]
 }
