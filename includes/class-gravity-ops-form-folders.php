@@ -500,6 +500,12 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 		$form_ids  = array_map( 'absint', (array) $_POST['formIDs'] );
 		$folder_id = absint( $_POST['folderID'] );
 
+		// WordPress skips a folder that does not exist, and takes the item out of the folder it is in.
+		$folder = get_term( $folder_id, $this->taxonomy_name );
+		if ( is_wp_error( $folder ) || ! $folder ) {
+			wp_send_json_error( [ 'message' => 'The specified folder does not exist.' ], 404 );
+		}
+
 		foreach ( $form_ids as $form_id ) {
             $result = wp_set_object_terms( $form_id, [ $folder_id ], $this->taxonomy_name );
 			if ( is_wp_error( $result ) ) {
@@ -564,6 +570,11 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 			wp_die();
 		}
 
+		if ( ! current_user_can( 'gform_full_access' ) && ! current_user_can( 'gravityforms_edit_forms' ) ) {
+			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+			wp_die();
+		}
+
 		if ( empty( $_POST['folderID'] ) || empty( $_POST['folderName'] ) ) {
 			wp_send_json_error( [ 'message' => 'Missing required parameters.' ], 400 );
 			wp_die();
@@ -597,6 +608,11 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 			wp_send_json_error( [ 'message' => 'Invalid nonce. Request rejected.' ], 403 );
 			wp_die();
 		}
+
+		if ( ! current_user_can( 'gform_full_access' ) && ! current_user_can( 'gravityforms_edit_forms' ) ) {
+			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+			wp_die();
+		}
 		if ( empty( $_POST['folderID'] ) ) {
 			wp_send_json_error( [ 'message' => 'Missing required parameters.' ], 400 );
 		}
@@ -604,6 +620,10 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 		$folder    = get_term( $folder_id, $this->taxonomy_name );
 		if ( is_wp_error( $folder ) || ! $folder ) {
 			wp_send_json_error( [ 'message' => 'The specified folder does not exist.' ], 404 );
+		}
+		// The page offers deletion for empty folders only. The folder can have been filled since it was opened.
+		if ( get_objects_in_term( $folder_id, $this->taxonomy_name ) ) {
+			wp_send_json_error( [ 'message' => 'Only an empty folder can be deleted. Remove its forms first.' ], 409 );
 		}
 		$result = wp_delete_term( $folder_id, $this->taxonomy_name );
 		if ( is_wp_error( $result ) ) {
@@ -665,6 +685,11 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
             wp_die();
         }
 
+        if ( ! GFCommon::current_user_can_any( 'gravityforms_create_form' ) ) {
+            wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+            wp_die();
+        }
+
         if ( empty( $_POST['formID'] ) ) {
             wp_send_json_error( [ 'message' => 'Missing required parameters.' ], 400 );
         }
@@ -693,6 +718,11 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 
         if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'trash_form' ) ) {
             wp_send_json_error( [ 'message' => 'Invalid nonce. Request rejected.' ], 403 );
+            wp_die();
+        }
+
+        if ( ! GFCommon::current_user_can_any( 'gravityforms_delete_forms' ) ) {
+            wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
             wp_die();
         }
 
@@ -727,7 +757,7 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
      */
    	public function ajax_save_form_order() {
 		// Security check
-		if ( ! current_user_can( 'gform_full_access' ) || ! check_ajax_referer( 'save_form_order', 'nonce', false ) ) {
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) || ! check_ajax_referer( 'save_form_order', 'nonce', false ) ) {
 			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
 		}
 
@@ -751,7 +781,7 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 	 */
 	public function ajax_save_folder_order() {
 		// Security check
-		if ( ! current_user_can( 'gform_full_access' ) || ! check_ajax_referer( 'save_folder_order', 'nonce', false ) ) {
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) || ! check_ajax_referer( 'save_folder_order', 'nonce', false ) ) {
 			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
 		}
 
@@ -872,12 +902,12 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 	 *
 	 * This method displays the main "Form Folders" page or a detailed view of a specific folder
 	 * with its assigned forms. Includes functionality for viewing forms within a folder, creating
-	 * new folders, and assigning forms to folders. Access is restricted to users with full Gravity Forms access.
+	 * new folders, and assigning forms to folders. Access is restricted to users who can edit forms.
 	 *
 	 * @return void
 	 */
 	public function form_folders_page() {
-		if ( ! current_user_can( 'gform_full_access' ) ) {
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) ) {
 			wp_die( 'You do not have sufficient permissions to access this page.' );
 		}
 
@@ -1307,12 +1337,17 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
                     <button type="button" class="update-form button" data-action="<?php echo esc_attr( $this->prefix ); ?>remove_form_from_folder" data-form-id="<?php echo esc_attr( $form['id'] ); ?>" data-nonce="<?php echo esc_attr( $remove_form_nonce ); ?>">
                         Remove
                     </button>
+                    <?php // The two actions below need rights of their own, as on Gravity Forms' form list. ?>
+                    <?php if ( GFCommon::current_user_can_any( 'gravityforms_create_form' ) ) : ?>
                     <button type="button" class="update-form button" data-action="<?php echo esc_attr( $this->prefix ); ?>duplicate_form" data-form-id="<?php echo esc_attr( $form['id'] ); ?>" data-nonce="<?php echo esc_attr( $duplicate_form_nonce ); ?>">
                         Duplicate
                     </button>
+                    <?php endif; ?>
+                    <?php if ( GFCommon::current_user_can_any( 'gravityforms_delete_forms' ) ) : ?>
                     <button type="button" class="update-form button" data-action="<?php echo esc_attr( $this->prefix ); ?>trash_form" data-form-id="<?php echo esc_attr( $form['id'] ); ?>" data-nonce="<?php echo esc_attr( $trash_form_nonce ); ?>">
                         Trash
                     </button>
+                    <?php endif; ?>
                 </td>
                 <?php
 	}

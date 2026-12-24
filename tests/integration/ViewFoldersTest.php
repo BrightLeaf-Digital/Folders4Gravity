@@ -46,6 +46,28 @@ class ViewFoldersTest extends FoldersTestCase {
 		$this->assertSame( [], $this->folders_of( $view, self::VIEW_FOLDERS ) );
 	}
 
+	public function test_assigning_to_a_deleted_folder_leaves_the_view_where_it_is() {
+		$view_id = $this->create_view();
+		$folder  = $this->create_folder( 'Kept', self::VIEW_FOLDERS, [ $view_id ] );
+		$deleted = $this->create_folder( 'Deleted', self::VIEW_FOLDERS );
+		wp_delete_term( $deleted, self::VIEW_FOLDERS );
+		$this->assertFalse( $this->request( 'assign_views_to_folder', 'assign_view', [ 'viewIDs' => [ $view_id ], 'folderID' => $deleted ] )['success'] );
+		$this->assertSame( [ $folder ], $this->folders_of( $view_id, self::VIEW_FOLDERS ) );
+	}
+
+	public function test_only_views_the_user_may_delete_can_be_trashed() {
+		$page = self::factory()->post->create( [ 'post_type' => 'page' ] );
+		$this->assertFalse( $this->request( 'trash_view', 'trash_view', [ 'viewID' => $page ] )['success'] );
+		$this->assertSame( 'publish', get_post_status( $page ) );
+
+		$view   = $this->create_view();
+		$folder = $this->create_folder( 'Folder', self::VIEW_FOLDERS, [ $view ] );
+		$this->log_in_with( 'unfiltered_html', 'edit_gravityviews' );
+		$this->assertFalse( $this->request( 'trash_view', 'trash_view', [ 'viewID' => $view ] )['success'] );
+		$this->assertSame( 'publish', get_post_status( $view ) );
+		$this->assertSame( [ $folder ], $this->folders_of( $view, self::VIEW_FOLDERS ) );
+	}
+
 	public function test_a_clone_is_a_draft_of_the_current_user_with_the_same_configuration() {
 		$fields = [
 			'directory_table-columns' => [

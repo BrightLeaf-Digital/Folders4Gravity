@@ -310,6 +310,12 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		$view_ids  = array_map( 'absint', (array) $_POST['viewIDs'] );
 		$folder_id = absint( $_POST['folderID'] );
 
+		// WordPress skips a folder that does not exist, and takes the item out of the folder it is in.
+		$folder = get_term( $folder_id, $this->taxonomy_name );
+		if ( is_wp_error( $folder ) || ! $folder ) {
+			wp_send_json_error( [ 'message' => 'The specified folder does not exist.' ], 404 );
+		}
+
 		foreach ( $view_ids as $view_id ) {
 			$result = wp_set_object_terms( $view_id, [ $folder_id ], $this->taxonomy_name );
 			if ( is_wp_error( $result ) ) {
@@ -374,6 +380,11 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 			wp_die();
 		}
 
+		if ( ! current_user_can( 'edit_gravityviews' ) ) {
+			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+			wp_die();
+		}
+
 		if ( empty( $_POST['folderID'] ) || empty( $_POST['folderName'] ) ) {
 			wp_send_json_error( [ 'message' => 'Missing required parameters.' ], 400 );
 			wp_die();
@@ -407,6 +418,11 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 			wp_send_json_error( [ 'message' => 'Invalid nonce. Request rejected.' ], 403 );
 			wp_die();
 		}
+
+		if ( ! current_user_can( 'edit_gravityviews' ) ) {
+			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+			wp_die();
+		}
 		if ( empty( $_POST['folderID'] ) ) {
 			wp_send_json_error( [ 'message' => 'Missing required parameters.' ], 400 );
 		}
@@ -414,6 +430,10 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		$folder    = get_term( $folder_id, $this->taxonomy_name );
 		if ( is_wp_error( $folder ) || ! $folder ) {
 			wp_send_json_error( [ 'message' => 'The specified folder does not exist.' ], 404 );
+		}
+		// The page offers deletion for empty folders only. The folder can have been filled since it was opened.
+		if ( get_objects_in_term( $folder_id, $this->taxonomy_name ) ) {
+			wp_send_json_error( [ 'message' => 'Only an empty folder can be deleted. Remove its views first.' ], 409 );
 		}
 		$result = wp_delete_term( $folder_id, $this->taxonomy_name );
 		if ( is_wp_error( $result ) ) {
@@ -1030,6 +1050,16 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		}
 
 		$view_id = absint( $_POST['viewID'] );
+
+		if ( 'gravityview' !== get_post_type( $view_id ) ) {
+			wp_send_json_error( [ 'message' => 'Invalid view ID.' ], 400 );
+			wp_die();
+		}
+
+		if ( ! current_user_can( 'delete_post', $view_id ) ) {
+			wp_send_json_error( [ 'message' => 'Unauthorized' ], 403 );
+			wp_die();
+		}
 
 		// Remove from folder first
 		wp_set_object_terms( $view_id, [], $this->taxonomy_name );

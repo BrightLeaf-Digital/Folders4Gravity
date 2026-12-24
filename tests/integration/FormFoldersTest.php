@@ -37,11 +37,16 @@ class FormFoldersTest extends FoldersTestCase {
 		$this->assertSame( 'News', get_term( $category )->name );
 	}
 
-	public function test_deleting_a_folder_keeps_its_forms() {
+	public function test_only_an_empty_folder_can_be_deleted() {
 		$form_id = $this->create_form();
 		$folder  = $this->create_folder( 'Old', self::FORM_FOLDERS, [ $form_id ] );
-		$this->request( 'delete_folder', 'delete_folder', [ 'folderID' => $folder ] );
-		$this->assertSame( [], $this->folders_of( $form_id ) );
+		$this->assertStringNotContainsString( 'delete-folder-button', $this->page() );
+		$this->assertFalse( $this->request( 'delete_folder', 'delete_folder', [ 'folderID' => $folder ] )['success'] );
+		$this->assertSame( [ $folder ], $this->folders_of( $form_id ) );
+
+		$this->request( 'remove_form_from_folder', 'remove_form', [ 'formID' => $form_id ] );
+		$this->assertStringContainsString( 'delete-folder-button', $this->page() );
+		$this->assertTrue( $this->request( 'delete_folder', 'delete_folder', [ 'folderID' => $folder ] )['success'] );
 		$this->assertSame( '0', (string) GFFormsModel::get_form( $form_id )->is_trash );
 	}
 
@@ -58,6 +63,15 @@ class FormFoldersTest extends FoldersTestCase {
 		$this->assertTrue( $this->request( 'remove_form_from_folder', 'remove_form', [ 'formID' => $forms[0] ] )['success'] );
 		$this->assertSame( [], $this->folders_of( $forms[0] ) );
 		$this->assertSame( [ $next ], $this->folders_of( $forms[1] ) );
+	}
+
+	public function test_assigning_to_a_deleted_folder_leaves_the_form_where_it_is() {
+		$form_id = $this->create_form();
+		$folder  = $this->create_folder( 'Kept', self::FORM_FOLDERS, [ $form_id ] );
+		$deleted = $this->create_folder( 'Deleted', self::FORM_FOLDERS );
+		wp_delete_term( $deleted, self::FORM_FOLDERS );
+		$this->assertFalse( $this->request( 'assign_forms_to_folder', 'assign_form', [ 'formIDs' => [ $form_id ], 'folderID' => $deleted ] )['success'] );
+		$this->assertSame( [ $folder ], $this->folders_of( $form_id, self::FORM_FOLDERS ) );
 	}
 
 	public function test_trashing_a_form_takes_it_out_of_its_folder_and_can_be_undone() {
@@ -145,9 +159,31 @@ class FormFoldersTest extends FoldersTestCase {
 		$this->assertSame( 2, substr_count( $pages['folder'], 'Form &lt;script&gt;' ) );
 	}
 
-	public function test_the_pages_are_for_full_access_only() {
-		$folder = $this->create_folder( 'Folder' );
+	public function test_everyone_the_menu_is_shown_to_can_open_the_pages() {
+		$form_id = $this->create_form( 'Filed' );
+		$folder  = $this->create_folder( 'Folder', self::FORM_FOLDERS, [ $form_id ] );
 		$this->log_in_with( 'gravityforms_edit_forms' );
+		gravity_ops_form_folders()->register_menus();
+		$item = array_values( array_filter( $GLOBALS['submenu']['gf_edit_forms'] ?? [], static fn( $item ) => 'Form Folders' === $item[0] ) );
+		$this->assertCount( 1, $item );
+
+		$this->assertStringContainsString( 'Folder', $this->page() );
+		$html = $this->page( $folder );
+		$this->assertStringContainsString( 'Filed', $html );
+		$this->assertStringContainsString( 'remove_form_from_folder', $html );
+		// Gravity Forms lets them edit forms, not copy or delete them.
+		$this->assertStringNotContainsString( 'duplicate_form', $html );
+		$this->assertStringNotContainsString( 'trash_form', $html );
+
+		$this->log_in_with( 'gform_full_access' );
+		$html = $this->page( $folder );
+		$this->assertStringContainsString( 'duplicate_form', $html );
+		$this->assertStringContainsString( 'trash_form', $html );
+	}
+
+	public function test_the_pages_are_closed_to_everyone_else() {
+		$folder = $this->create_folder( 'Folder' );
+		$this->log_in_with( 'edit_posts', 'edit_gravityviews', 'gravityforms_view_entries' );
 		foreach ( [ 0, $folder ] as $page ) {
 			try {
 				$this->page( $page );

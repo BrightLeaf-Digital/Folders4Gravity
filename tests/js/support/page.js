@@ -76,6 +76,7 @@ const SCREENS = {
 };
 
 const markup = (type, screen) => `
+<div class="gops-notices" aria-live="polite"></div>
 <ul class="gf-sortable-folders">
 	<li class="gf-folder-item" data-folder-id="3"></li>
 	<li class="gf-folder-item" data-folder-id="4"><button class="delete-folder-button" data-folder-id="4" data-nonce="n-delete"></button></li>
@@ -172,6 +173,7 @@ async function openScreen(type) {
 	window.Sortable = {
 		create: (element, options) => page.sortables.push({ element, options }),
 	};
+	window.scrollTo = () => {}; // jsdom has none.
 	window.ajaxurl = AJAX_URL;
 	window.FOLDERS4GRAVITY = { folder_id: 3, nonce: 'n-order' };
 	window[screen.order_config] = { nonce: 'n-folder-order' };

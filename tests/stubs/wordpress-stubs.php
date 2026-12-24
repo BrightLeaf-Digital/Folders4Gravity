@@ -65,6 +65,8 @@ function f4gt_test_reset() {
 		'options' => [],
 		'terms'   => [],
 		'posts'   => [],
+
+		'in_folder' => [],
 		'results' => [],
 		'writes'  => [],
 		'suite'   => [],
@@ -165,6 +167,10 @@ function wp_count_terms( $taxonomy ) {
 
 function get_term( $term_id, $taxonomy ) {
 	return $GLOBALS['f4gt_test']['terms'][ $taxonomy ][ $term_id ] ?? null;
+}
+
+function get_objects_in_term( $term_id, $taxonomy ) {
+	return $GLOBALS['f4gt_test']['in_folder'][ $term_id ] ?? [];
 }
 
 function wp_insert_term( $name, $taxonomy ) {

@@ -1,4 +1,18 @@
 jQuery(($) => {
+	// Says why nothing happened, in the area the page keeps for messages.
+	const showError = function (data) {
+		const message =
+			(data && data.message) || 'Something went wrong. Please try again.';
+		$('.gops-notices')
+			.empty()
+			.append(
+				$('<div class="notice notice-error inline"></div>').append(
+					$('<p></p>').text(message)
+				)
+			);
+		window.scrollTo(0, 0);
+	};
+
 	const makeAjaxRequest = function (body) {
 		$('html, body').css('cursor', 'wait');
 		$.post(ajaxurl, body)
@@ -7,10 +21,12 @@ jQuery(($) => {
 					window.location.reload();
 				} else {
 					console.error('Failed:', response.data || 'Unknown error');
+					showError(response.data);
 				}
 			})
 			.fail(function (xhr, status, error) {
 				console.error('AJAX error:', error);
+				showError(xhr.responseJSON && xhr.responseJSON.data);
 			})
 			.always(function () {
 				// Restore default cursor

@@ -105,6 +105,22 @@ for (const type of ['form', 'view']) {
 		}
 	});
 
+	test(`${type}s: a refused action says why`, async () => {
+		const page = await openScreen(type);
+		const notice = () =>
+			page.window.document.querySelector('.gops-notices').textContent;
+		const refused = (message) => ({ success: false, data: { message } });
+		page.$('#create-folder-form').trigger('submit');
+		page.requests[0].answer(refused('That name <b>is</b> taken.'), 403);
+		assert.equal(notice(), 'That name <b>is</b> taken.');
+		page.$('#create-folder-form').trigger('submit');
+		page.requests[1].answer(refused('Gone.'));
+		assert.equal(notice(), 'Gone.');
+		page.$('#create-folder-form').trigger('submit');
+		page.requests[2].answer('0', 500);
+		assert.match(notice(), /Something went wrong/);
+	});
+
 	test(`${type}s: dragging saves the order on screen`, async () => {
 		const page = await openScreen(type);
 		const [rows, folders] = page.sortables;

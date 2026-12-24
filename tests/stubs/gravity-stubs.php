@@ -10,6 +10,19 @@ class GFForms {
 	public static function include_addon_framework() {}
 }
 
+class GFCommon {
+
+	/** Full access to Gravity Forms includes every one of its capabilities. */
+	public static function current_user_can_any( $caps ) {
+		foreach ( array_merge( (array) $caps, [ 'gform_full_access' ] ) as $cap ) {
+			if ( current_user_can( $cap ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
 class GFAPI {
 
 	public static function duplicate_form( $form_id ) {

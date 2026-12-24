@@ -16,3 +16,9 @@ any form functionality, entry handling, or front-end display.
 **Q4: How do I reorder forms/views within a folder?**
 **A4:** You can **drag and drop** forms/views inside a folder to reorder
 them as needed.
+
+**Q5: Who can use Form Folders and View Folders?**
+**A5:** Form Folders is for everyone who may edit forms in Gravity
+Forms. Duplicating or trashing a form there also needs the matching
+Gravity Forms permission. View Folders is for everyone who may edit
+Views in GravityView.

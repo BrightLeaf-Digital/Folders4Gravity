@@ -60,6 +60,15 @@ class FolderActionsTest extends UnitTestCase {
 		}
 	}
 
+	public function test_trashing_needs_a_view_the_user_may_delete() {
+		$this->log_in_with( 'edit_gravityviews' );
+		$this->assert_refused( $this->request( 'trash_view', [ 'viewID' => '20' ], 'trash_view' ) );
+		$this->log_in_with( 'delete_post' );
+		$this->assert_refused( $this->request( 'trash_view', [ 'viewID' => '20' ], 'trash_view' ) );
+		$this->log_in_manager();
+		$this->assert_refused( $this->request( 'trash_view', [ 'viewID' => '21' ], 'trash_view' ) );
+	}
+
 	public function capability_checks() {
 		$forms = [ 'gform_full_access', 'gravityforms_edit_forms' ];
 		$views = [ 'edit_gravityviews' ];
@@ -67,11 +76,18 @@ class FolderActionsTest extends UnitTestCase {
 			'create_folder'           => [ 'create_folder', $views, $forms ],
 			'assign_forms_to_folder'  => [ 'assign_forms_to_folder', $views, $forms ],
 			'remove_form_from_folder' => [ 'remove_form_from_folder', $views, $forms ],
-			'save_form_order'         => [ 'save_form_order', [ 'gravityforms_edit_forms', 'edit_gravityviews' ], [ 'gform_full_access' ] ],
-			'save_folder_order'       => [ 'save_folder_order', [ 'gravityforms_edit_forms', 'edit_gravityviews' ], [ 'gform_full_access' ] ],
+			'rename_folder'           => [ 'rename_folder', $views, $forms ],
+			'delete_folder'           => [ 'delete_folder', $views, $forms ],
+			// As on Gravity Forms' own form list.
+			'duplicate_form'          => [ 'duplicate_form', [ 'gravityforms_edit_forms' ], [ 'gform_full_access', 'gravityforms_create_form' ] ],
+			'trash_form'              => [ 'trash_form', [ 'gravityforms_edit_forms' ], [ 'gform_full_access', 'gravityforms_delete_forms' ] ],
+			'save_form_order'         => [ 'save_form_order', $views, $forms ],
+			'save_folder_order'       => [ 'save_folder_order', $views, $forms ],
 			'create_view_folder'      => [ 'create_view_folder', $forms, $views ],
 			'assign_views_to_folder'  => [ 'assign_views_to_folder', $forms, $views ],
 			'remove_view_from_folder' => [ 'remove_view_from_folder', $forms, $views ],
+			'rename_view_folder'      => [ 'rename_view_folder', $forms, $views ],
+			'delete_view_folder'      => [ 'delete_view_folder', $forms, $views ],
 			'clone_view'              => [ 'clone_view', $forms, $views ],
 			'save_view_order'         => [ 'save_view_order', $forms, $views ],
 			'save_views_folder_order' => [ 'save_views_folder_order', $forms, $views ],
@@ -80,10 +96,21 @@ class FolderActionsTest extends UnitTestCase {
 
 	public function test_a_folder_of_the_other_kind_is_not_found() {
 		$this->log_in_manager();
-		foreach ( [ 'rename_folder' => 4, 'delete_folder' => 4, 'rename_view_folder' => 3, 'delete_view_folder' => 3 ] as $action => $folder ) {
-			$response = $this->request( $action, [ 'folderID' => $folder, 'folderName' => 'x' ], $action );
+		foreach ( [ 'rename_folder' => 4, 'delete_folder' => 4, 'assign_forms_to_folder' => 4, 'rename_view_folder' => 3, 'delete_view_folder' => 3, 'assign_views_to_folder' => 3 ] as $action => $folder ) {
+			$post     = [ 'folderID' => $folder, 'folderName' => 'x', 'formIDs' => [ '5' ], 'viewIDs' => [ '20' ] ];
+			$response = $this->request( $action, $post, self::actions()[ $action ][0] );
 			$this->assert_refused( $response );
 			$this->assertSame( 404, $response->status );
+		}
+	}
+
+	public function test_a_folder_that_holds_something_is_not_deleted() {
+		$this->log_in_manager();
+		$GLOBALS['f4gt_test']['in_folder'] = [ 3 => [ '5' ], 4 => [ '20' ] ];
+		foreach ( [ 'delete_folder' => 3, 'delete_view_folder' => 4 ] as $action => $folder ) {
+			$response = $this->request( $action, [ 'folderID' => $folder ], $action );
+			$this->assert_refused( $response );
+			$this->assertSame( 409, $response->status );
 		}
 	}
 
