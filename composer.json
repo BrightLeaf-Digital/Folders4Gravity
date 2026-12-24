@@ -15,11 +15,11 @@
     }
   },
   "require": {
-    "gravityops/core": "2.3.0"
+    "gravityops/core": "2.6.1"
   },
   "require-dev": {
     "doctrine/instantiator": "^1.5 || ~2.0.0",
-    "gravityops/core": "dev-main as 2.3.0",
+    "gravityops/core": "dev-main as 2.6.1",
     "phpunit/phpunit": "^9.6",
     "wp-phpunit/wp-phpunit": "^7.2",
     "yoast/phpunit-polyfills": "^3.0"
