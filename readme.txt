@@ -3,7 +3,7 @@ Contributors: eitanatbrightleaf
 Tags: gravityforms, gravity-forms, folders, admin tools, gravityview
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 Requires PHP: 8.0
 License: GPLv2
 License URI: https://brightleafdigital.io/folders-4-gravity/
@@ -175,6 +175,17 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 
 == Changelog ==
 
+= 1.1.6 | Dec 24, 2026 =
+- Security improvements. We recommend that all sites update.
+- People who can edit forms can now open Form Folders; before, they saw the menu but were refused. Duplicate and Trash appear only for people who may do that in Gravity Forms.
+- Only empty folders can be deleted, also when a form or View was added after you opened the page.
+- Assigning to a folder that was deleted meanwhile no longer takes the form or View out of its current folder.
+- When a folder action is refused, the page now says why.
+- Fixed duplicated Views losing backslashes, which could break patterns and search settings in the copy.
+- Links in the dashboard widgets open in the same browser tab, and the Docs tab no longer has a Roadmap page.
+- Prepared the folder screens for the jQuery version coming in a future WordPress release.
+- Updated the GravityOps shared library to 2.6.1: the GravityOps dashboard shows each plugin's license with a link to change it and opens plugins in the same browser tab; articles in the Docs tab can link to each other, show images and work with the Back button; and a plugin that cannot start shows a notice instead of taking the site down.
+
 = 1.1.5 | Dec 13, 2026 =
 - Fixed a fatal error that could stop the plugin from loading on PHP 8.0 and 8.1 because a bundled library required PHP 8.2. Every release is now checked against the plugin's minimum PHP version.
 - The Roadmap page now points to the public GravityOps roadmap board.
@@ -194,11 +205,6 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 = 1.1.2 | Oct 11, 2026 =
 - Tested with WordPress 7.1.
 - Updated the GravityOps shared library to 2.0.11, bringing a consistent Feeds screen across the suite, more reliable feed activation toggles and feed links, the Docs tab placed before Help, dashboard links that open in a new tab, and updated third-party components.
-
-= 1.1.1 | Aug 3, 2026 =
-- GravityOps now asks for one short suite-wide survey instead of one survey per plugin, using a compact invitation and a dedicated dashboard form.
-- Closing a survey or review prompt now saves "not interested" immediately without reloading the page.
-- Fixed release packaging so distributed builds include the correct plugin files and dependencies.
 
 == Upgrade Notice ==
 Adds confirmation before trashing forms or views and allows re-organizing folders. Update now for improved safety and smoother folder management.
