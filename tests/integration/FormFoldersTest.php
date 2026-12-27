@@ -203,4 +203,38 @@ class FormFoldersTest extends FoldersTestCase {
 		$this->expectException( WPDieException::class );
 		$this->capture( [ gravity_ops_form_folders(), 'form_folders_page' ] );
 	}
+
+	/**
+	 * The dashboard widgets need the capability of the folder pages they link to.
+	 *
+	 * @dataProvider dashboard_people
+	 *
+	 * @param string[] $capabilities Capabilities.
+	 * @param bool     $forms        Whether the form folders are shown.
+	 * @param bool     $views        Whether the View folders are shown.
+	 */
+	public function test_dashboard_widgets_need_the_capability_of_their_page( $capabilities, $forms, $views ) {
+		require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+		set_current_screen( 'dashboard' );
+		$this->log_in_with( ...$capabilities );
+		$GLOBALS['wp_meta_boxes'] = [];
+		Gravity_Ops_Form_Folders::get_instance()->init_admin();
+		Gravity_Ops_Views_Folders::get_instance()->init_admin();
+
+		do_action( 'wp_dashboard_setup' );
+
+		$widgets = array_keys( $GLOBALS['wp_meta_boxes']['dashboard']['normal']['core'] ?? [] );
+		$this->assertSame( $forms, in_array( 'folders_4_gravity_dashboard_widget', $widgets, true ) );
+		$this->assertSame( $views, in_array( 'folders_4_gravity_views_dashboard_widget', $widgets, true ) );
+	}
+
+	public function dashboard_people() {
+		return [
+			'full access'  => [ [ 'gform_full_access', 'edit_gravityviews', 'unfiltered_html' ], true, true ],
+			'edits forms'  => [ [ 'gravityforms_edit_forms' ], true, false ],
+			'edits Views'  => [ [ 'edit_gravityviews', 'unfiltered_html' ], false, true ],
+			'only entries' => [ [ 'gravityforms_view_entries' ], false, false ],
+			'subscriber'   => [ [], false, false ],
+		];
+	}
 }
