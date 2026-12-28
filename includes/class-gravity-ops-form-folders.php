@@ -863,8 +863,9 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 					'/assets/css/dashboard-widget.css',
 					[
 						function () {
-                            $s = get_current_screen();
-							return is_admin() && $s && 'dashboard' === $s->id;
+							// Also asked on pages with a form, where WordPress has no get_current_screen().
+							$s = is_admin() ? get_current_screen() : null;
+							return $s && 'dashboard' === $s->id;
 						},
 					]
 				),

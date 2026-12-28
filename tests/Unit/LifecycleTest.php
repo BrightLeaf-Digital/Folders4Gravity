@@ -18,6 +18,17 @@ class LifecycleTest extends UnitTestCase {
 		$this->assertSame( 'free', $suite['survey'] );
 	}
 
+	/**
+	 * Gravity Forms asks for the styles on every page with a form, where WordPress has no get_current_screen().
+	 */
+	public function test_no_style_is_loaded_on_a_page_with_a_form() {
+		foreach ( Gravity_Ops_Form_Folders::get_instance()->styles() as $style ) {
+			foreach ( array_filter( $style['enqueue'], 'is_callable' ) as $condition ) {
+				$this->assertFalse( $condition(), $style['handle'] );
+			}
+		}
+	}
+
 	public function test_development_files_are_not_in_the_release_package() {
 		$root     = dirname( __DIR__, 2 );
 		$manifest = json_decode( file_get_contents( $root . '/release.json' ), true );

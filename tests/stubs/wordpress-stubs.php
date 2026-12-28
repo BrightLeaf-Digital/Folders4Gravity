@@ -89,6 +89,13 @@ function add_action( $hook, $callback, $priority = 10, $args = 1 ) {
 	return true;
 }
 
+/**
+ * A page visitors see. get_current_screen() is not here on purpose: WordPress has it in the admin area only.
+ */
+function is_admin() {
+	return false;
+}
+
 function is_wp_error( $thing ) {
 	return $thing instanceof WP_Error;
 }
