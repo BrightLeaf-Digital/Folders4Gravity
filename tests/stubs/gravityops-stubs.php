@@ -67,5 +67,9 @@ namespace GravityOps\Core\Utils {
 	class AssetHelper {
 
 		public function __construct( $url, $path ) {}
+
+		public function build_style( $handle, $src, array $enqueue ) {
+			return compact( 'handle', 'src', 'enqueue' );
+		}
 	}
 }

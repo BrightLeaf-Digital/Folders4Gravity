@@ -47,4 +47,8 @@ class GFAddOn {
 	public function init() {}
 
 	public function init_admin() {}
+
+	public function styles() {
+		return [];
+	}
 }
