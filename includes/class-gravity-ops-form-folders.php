@@ -136,6 +136,10 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
         add_action(
             'wp_dashboard_setup',
             function () {
+				// The capability of the Form Folders page the widget links to.
+				if ( ! $this->current_user_can_any( 'gravityforms_edit_forms' ) ) {
+					return;
+				}
 				wp_add_dashboard_widget(
                     'folders_4_gravity_dashboard_widget',
                     'Form Folders',

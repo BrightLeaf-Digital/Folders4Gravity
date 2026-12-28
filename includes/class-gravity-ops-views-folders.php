@@ -136,6 +136,10 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
         add_action(
             'wp_dashboard_setup',
             function () {
+				// The capability of the View Folders page the widget links to.
+				if ( ! current_user_can( 'edit_gravityviews' ) ) {
+					return;
+				}
 				wp_add_dashboard_widget(
                     'folders_4_gravity_views_dashboard_widget',
                     'Views Folders',
