@@ -147,6 +147,9 @@ No. Placing forms or views in folders is optional. Every form and view stays in 
 = Does deleting a folder delete my forms or views? =
 No, deleting a folder does not delete your forms or views. However, you can only delete empty folders. You must first remove or move all items within a folder before it can be deleted. Once the folder is empty, the delete option will become available. All forms and views always remain accessible in the main Gravity Forms and GravityView lists.
 
+= How do I remove the plugin with all its folders? =
+Go to **Forms → Settings → Uninstall** and click **Uninstall** next to **Folders4Gravity**. This deletes all form folders and all View folders and turns the plugin off. It cannot be undone. Your forms, entries and Views are not deleted. If you only deactivate or delete the plugin on the Plugins screen, your folders stay stored and are back when you install it again.
+
 = Is this plugin lightweight? =
 Yes. Folders4Gravity is intentionally lightweight, fast, and optimized for large and complex Gravity Forms setups.
 

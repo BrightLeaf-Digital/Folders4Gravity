@@ -22,3 +22,12 @@ them as needed.
 Forms. Duplicating or trashing a form there also needs the matching
 Gravity Forms permission. View Folders is for everyone who may edit
 Views in GravityView.
+
+**Q6: How do I remove the plugin with all its folders?**
+**A6:** Go to **Forms → Settings → Uninstall** and click **Uninstall**
+next to **Folders4Gravity**. This deletes all form folders and all View
+folders, and turns the plugin off. It cannot be undone. Your forms,
+entries and Views are not deleted.
+
+If you only deactivate or delete the plugin on the **Plugins** screen,
+your folders stay stored. They are back when you install it again.

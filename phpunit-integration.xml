@@ -11,4 +11,10 @@
             <directory>tests/integration</directory>
         </testsuite>
     </testsuites>
+    <!-- run.sh runs these as a network. -->
+    <groups>
+        <exclude>
+            <group>ms-required</group>
+        </exclude>
+    </groups>
 </phpunit>

@@ -78,5 +78,12 @@ fi
 ulimit -v 4000000
 php=(timeout --verbose --foreground --kill-after=10 600 php -d memory_limit=1G)
 cd "$plugin_dir"
-WP_PHPUNIT__TESTS_CONFIG="$plugin_dir/tests/integration/wp-tests-config.php" \
-  "${php[@]}" vendor/bin/phpunit -c phpunit-integration.xml "$@"
+status=0
+export WP_PHPUNIT__TESTS_CONFIG="$plugin_dir/tests/integration/wp-tests-config.php"
+"${php[@]}" vendor/bin/phpunit -c phpunit-integration.xml "$@" || status=1
+
+# The tests that need a network of sites, unless this run was asked for only some of the tests.
+if [ "$#" -eq 0 ]; then
+  WP_MULTISITE=1 "${php[@]}" vendor/bin/phpunit -c phpunit-integration.xml --group ms-required || status=1
+fi
+exit "$status"
