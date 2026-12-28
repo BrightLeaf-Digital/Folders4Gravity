@@ -674,8 +674,40 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 		}
 	}
 
+	/**
+	 * The plugin file, which Gravity Forms deactivates on uninstall. Its own value would name the includes folder,
+	 * as this class is not next to the plugin file, and the plugin would stay active.
+	 *
+	 * @return string
+	 */
+	public function get_path() {
+		return FOLDERS_4_GRAVITY_BASENAME;
+	}
+
+	/**
+	 * Says on the Forms -> Settings -> Uninstall page what goes and what stays. This is the plugin's only entry there.
+	 *
+	 * @return string
+	 */
+	public function uninstall_message() {
+		if ( is_multisite() && is_plugin_active_for_network( FOLDERS_4_GRAVITY_BASENAME ) ) {
+			return "This operation deletes ALL form folders and ALL View folders of this site, and turns Folders4Gravity off on every site of the network. The other sites' folders, and your forms, entries and Views, are not deleted.";
+		}
+
+		return 'This operation deletes ALL form folders and ALL View folders, and turns Folders4Gravity off. Your forms, entries and Views are not deleted.';
+	}
+
+	/**
+	 * The question asked before uninstalling.
+	 *
+	 * @return string
+	 */
+	public function uninstall_confirm_message() {
+		return 'Warning! ' . $this->uninstall_message() . " This cannot be undone. 'OK' to delete, 'Cancel' to stop.";
+	}
+
     /**
-     * Deletes all plugin created data during uninstall
+     * Deletes everything the plugin created: form folders, View folders and its options.
      *
      * @return void
      */
@@ -712,6 +744,11 @@ class Gravity_Ops_Form_Folders extends GFAddOn {
 		delete_option( "{$this->prefix}review_prompter_usage_count" );
 		delete_option( "{$this->prefix}rating_asked" );
 		delete_option( "{$this->prefix}review_started_at" );
+
+		// Gravity Forms runs only this add-on's uninstall. The View Folders add-on is not listed on its page, and is not
+		// even loaded while GravityView is off, but its folders are still stored then.
+		require_once __DIR__ . '/class-gravity-ops-views-folders.php';
+		Gravity_Ops_Views_Folders::get_instance()->uninstall();
     }
 
     /**

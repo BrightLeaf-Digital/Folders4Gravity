@@ -579,7 +579,26 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 	}
 
 	/**
-	 * Deletes all plugin created data during uninstall
+	 * The plugin file. Gravity Forms' own value would name the includes folder, as this class is not next to it.
+	 *
+	 * @return string
+	 */
+	public function get_path() {
+		return FOLDERS_4_GRAVITY_BASENAME;
+	}
+
+	/**
+	 * Keeps this add-on off the Forms -> Settings -> Uninstall page.
+	 *
+	 * Uninstalling any add-on turns the whole plugin off, form folders included. Only Folders4Gravity is listed,
+	 * and its uninstall runs this add-on's too.
+	 *
+	 * @return void
+	 */
+	public function render_uninstall() {}
+
+	/**
+	 * Deletes the View folders and their options. Run by the uninstall of the Form Folders add-on.
 	 *
 	 * @return void
 	 */
@@ -591,6 +610,9 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		}
 
 		parent::uninstall();
+
+		// Not registered yet when GravityView is off.
+		$this->register_views_folders_taxonomy();
 
 		// Get all views
 		$views = get_posts(
@@ -622,6 +644,8 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		}
 
 		delete_option( "{$this->prefix}views_folder_order" );
+		// Gravity Forms deletes this one only for the add-on chosen on its page.
+		delete_option( "gravityformsaddon_{$this->_slug}_version" );
 	}
 
 	/**

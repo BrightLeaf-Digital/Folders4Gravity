@@ -21,6 +21,8 @@ View Folders appear only while GravityView is active. Form Folders work without 
 
 Each site has its own folders. Folders are not shared between sites.
 
+If the plugin is active for the whole network, only a network administrator can uninstall it. That deletes the folders of one site and turns the plugin off on all sites. See the [FAQ](06-frequently-asked-questions.md).
+
 ## Limits
 
 - A form or View can be in one folder only. Remove it from its folder before you add it to another one.
