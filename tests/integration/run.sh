@@ -52,7 +52,7 @@ ln -s "$F4GT_TEST_GV_DIR" "$F4GT_TEST_CONTENT_DIR/plugins/gravityview"
 if [ -z "${F4GT_TEST_DB_HOST:-}" ]; then
   # No password: the port is published on loopback only and the container lives for one run.
   container="f4gt-integration-$$"
-  docker run -d --rm --name "$container" -p 127.0.0.1::3306 --tmpfs /var/lib/mysql \
+  docker run -d --rm --memory 4g --memory-swap 4g --name "$container" -p 127.0.0.1::3306 --tmpfs /var/lib/mysql \
     -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_DATABASE=f4gt_tests \
     "${F4GT_TEST_DB_IMAGE:-mariadb:11}" >/dev/null
   F4GT_TEST_DB_HOST="$(docker port "$container" 3306/tcp | head -1)"
@@ -73,6 +73,8 @@ if [ -z "${F4GT_TEST_DB_HOST:-}" ]; then
   fi
 fi
 
+# A run that hangs or keeps growing is stopped, instead of taking the machine down with it.
+php=(timeout --verbose --foreground --kill-after=10 600 php -d memory_limit=1G)
 cd "$plugin_dir"
 WP_PHPUNIT__TESTS_CONFIG="$plugin_dir/tests/integration/wp-tests-config.php" \
-  vendor/bin/phpunit -c phpunit-integration.xml "$@"
+  "${php[@]}" vendor/bin/phpunit -c phpunit-integration.xml "$@"
