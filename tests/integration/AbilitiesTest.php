@@ -57,7 +57,7 @@ class AbilitiesTest extends FoldersTestCase {
 			$annotations = $ability->get_meta_item( 'annotations' );
 			$this->assertFalse( $input['additionalProperties'], $name );
 			$this->assertGreaterThan( 40, strlen( $ability->get_description() ), $name );
-			foreach ( $input['properties'] + $ability->get_output_schema()['properties'] as $property => $schema ) {
+			foreach ( ( $input['properties'] ?? [] ) + $ability->get_output_schema()['properties'] as $property => $schema ) {
 				$this->assertNotEmpty( $schema['description'] ?? $schema['properties'] ?? '', "$name: $property" );
 				$this->assertNotEmpty( $schema['type'] ?? '', "$name: $property" );
 			}
