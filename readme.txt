@@ -3,7 +3,7 @@ Contributors: eitanatbrightleaf
 Tags: gravityforms, gravity-forms, folders, admin tools, gravityview
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 Requires PHP: 8.0
 License: GPLv2
 License URI: https://brightleafdigital.io/folders-4-gravity/
@@ -176,6 +176,9 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 
 == Changelog ==
 
+= 1.1.7 | Dec 28, 2026 =
+- Fixed an error on pages with a form. It could keep scripts and styles of other form add-ons from loading, and on sites with debug mode on or with Gravity Forms older than 3.0.2 it could stop the page from loading.
+
 = 1.1.6 | Dec 24, 2026 =
 - Security improvements. We recommend that all sites update.
 - People who can edit forms can now open Form Folders; before, they saw the menu but were refused. Duplicate and Trash appear only for people who may do that in Gravity Forms.
@@ -202,10 +205,6 @@ BrightLeaf Digital: [Privacy Policy](https://brightleafdigital.io/privacy/). Tru
 - Added a Community Help section to the readme pointing to the GravityOps Help community.
 - Added an External services section to this readme describing when the plugin connects to outside services.
 - Updated the GravityOps shared library: the GravityOps dashboard now gets its product list, categories, links and announcements from BrightLeaf Digital's signed online catalog, so new tools appear without a plugin update. Free versions offer an optional GravityOps Weekly newsletter signup, seasonal offers can appear on the plugin's settings screen, and updating from the dashboard keeps a network-activated plugin network-active. Code Snippet Manager now appears on the dashboard, and premium updates explain when a license is required.
-
-= 1.1.2 | Oct 11, 2026 =
-- Tested with WordPress 7.1.
-- Updated the GravityOps shared library to 2.0.11, bringing a consistent Feeds screen across the suite, more reliable feed activation toggles and feed links, the Docs tab placed before Help, dashboard links that open in a new tab, and updated third-party components.
 
 == Upgrade Notice ==
 Adds confirmation before trashing forms or views and allows re-organizing folders. Update now for improved safety and smoother folder management.
