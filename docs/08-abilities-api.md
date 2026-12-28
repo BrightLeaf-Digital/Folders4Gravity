@@ -62,3 +62,8 @@ The first one changes nothing. It says what would happen, and returns a
 call is the same, plus `"confirm": true` and that `confirmation`. It works
 once, for the same user and the same input, for 15 minutes, and only while
 nothing it depends on has changed.
+
+## Related
+
+- [Folder Management](03-folder-management.md)
+- [Folders4Gravity Compatibility And Known Limitations](07-known-limitations.md)

@@ -10,3 +10,8 @@ dashboard screen. These widgets provide:
 
 These widgets help you quickly access your folders without navigating to
 the plugin’s menu.
+
+## Related
+
+- [Inside a Folder](04-inside-a-folder.md)
+- [Folder Management](03-folder-management.md)

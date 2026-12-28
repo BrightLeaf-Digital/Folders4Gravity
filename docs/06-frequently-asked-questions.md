@@ -31,3 +31,9 @@ entries and Views are not deleted.
 
 If you only deactivate or delete the plugin on the **Plugins** screen,
 your folders stay stored. They are back when you install it again.
+
+## Related
+
+- [Getting Started with Folders](02-getting-started.md)
+- [Folders4Gravity Compatibility And Known Limitations](07-known-limitations.md)
+- [Uninstall a plugin and remove its data](https://brightleafdigital.io/docs/go/gravityops/uninstall-and-remove-data)

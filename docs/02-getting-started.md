@@ -40,3 +40,9 @@ Any forms or views that are not yet assigned to a folder are considered "unfiled
 
 Your forms/views are now placed into the folder, and the folder’s item
 count will update next to its name.
+
+## Related
+
+- [Folder Management](03-folder-management.md)
+- [Inside a Folder](04-inside-a-folder.md)
+- [Admin Dashboard Widgets](05-admin-dashboard-widgets.md)

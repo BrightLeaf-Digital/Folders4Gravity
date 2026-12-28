@@ -28,3 +28,9 @@ more structured way.
 
 Once activated, the plugin works automatically — no additional
 configuration is required.
+
+## Related
+
+- [Getting Started with Folders](02-getting-started.md)
+- [Folder Management](03-folder-management.md)
+- [Admin Dashboard Widgets](05-admin-dashboard-widgets.md)

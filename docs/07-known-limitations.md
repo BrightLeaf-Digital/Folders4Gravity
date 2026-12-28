@@ -28,3 +28,9 @@ If the plugin is active for the whole network, only a network administrator can 
 - A form or View can be in one folder only. Remove it from its folder before you add it to another one.
 - Only an empty folder can be deleted. Move or remove its items first.
 - Everyone who may edit forms sees the same folders. There are no private folders.
+
+## Related
+
+- [Frequently Asked Questions](06-frequently-asked-questions.md)
+- [Folder Management](03-folder-management.md)
+- [Requirements by plugin](https://brightleafdigital.io/docs/go/gravityops/requirements)

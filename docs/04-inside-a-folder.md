@@ -22,3 +22,9 @@ You can perform the following actions on each:
   - Views are labeled **"Clone"**.
 - **Trash**: Move the form/view to the trash (without permanent
   deletion).
+
+## Related
+
+- [Folder Management](03-folder-management.md)
+- [Admin Dashboard Widgets](05-admin-dashboard-widgets.md)
+- [Frequently Asked Questions](06-frequently-asked-questions.md)
