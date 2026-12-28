@@ -34,6 +34,7 @@ Folders4Gravity is ideal for agencies, internal teams, operations managers, nonp
 - Separate folder structures for Forms and Views
 - One-click access to Edit, Settings, Entries, Preview, Import/Export
 - Optional dashboard widget for instant folder navigation
+- REST and AI assistants: on WordPress 6.9 and later, list, create, rename and fill folders through the WordPress Abilities API, with the same permission as the folder pages
 - No setup required; works immediately on activation
 - Lightweight, clean, and optimized for large form libraries
 - 100% admin-only; no impact on the front end
