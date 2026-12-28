@@ -1,5 +1,7 @@
 <?php
 
+use GravityOps\Core\SuiteCore\Abilities\AbilityRegistrar;
+use GravityOps\Core\SuiteCore\Abilities\Confirmation;
 use GravityOps\Core\SuiteCore\SuiteCore;
 use GravityOps\Core\Utils\AssetHelper;
 use GV\View;
@@ -123,6 +125,41 @@ class Gravity_Ops_Views_Folders extends GFAddOn {
 		add_action( "wp_ajax_{$this->prefix}trash_view", [ $this, 'handle_trash_view' ] );
         add_action( "wp_ajax_{$this->prefix}save_view_order", [ $this, 'handle_save_view_order' ] );
         add_action( "wp_ajax_{$this->prefix}save_views_folder_order", [ $this, 'ajax_save_views_folder_order' ] );
+		$this->register_abilities();
+	}
+
+	/**
+	 * Offers what the folder page does to the REST API and AI assistants.
+	 *
+	 * The class with the abilities is loaded only when WordPress asks for them.
+	 *
+	 * @return void
+	 */
+	private function register_abilities() {
+		if ( ! class_exists( AbilityRegistrar::class ) ) {
+			return;
+		}
+
+		AbilityRegistrar::register(
+			'f4g',
+			function () {
+				// The newest part of the shared library that the abilities need.
+				if ( ! class_exists( Confirmation::class ) ) {
+					return [];
+				}
+				require_once __DIR__ . '/class-gravity-ops-folders-abilities.php';
+
+				return [
+					new Gravity_Ops_Folders_Abilities(
+						'view',
+						$this->taxonomy_name,
+						function () {
+							return $this->get_ordered_folders();
+						}
+					),
+				];
+			}
+		);
 	}
 
 	/**
